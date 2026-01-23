@@ -59,36 +59,47 @@ with col_right:
     st.subheader("🕒 Live AI Detection Feed")
 
     # Simulation Button
-    if st.button("🔴 Simulate AI Detection Signal"):
+    # 1. Initialize state tracking in Session State if not already present
+    if 'staff_states' not in st.session_state:
+        st.session_state.staff_states = {}  # Format: {"Marker_ID": current_step_index}
+
+    # 2. Sequential Logic for the Simulation Button
+    if st.button("🔴 Simulate AI Detection (Sequential Workflow)"):
         if not st.session_state.bindings:
-            st.warning("Please bind at least one staff member first.")
+            st.warning("Please bind a staff member in the sidebar first.")
         else:
-            # Randomly pick a bound marker
+            # Randomly select a bound marker to simulate progress for that person
             active_marker = random.choice(list(st.session_state.bindings.keys()))
             staff_info = st.session_state.bindings[active_marker]
 
-            # Randomize actions
-            actions = ["OR Entry", "Surgical Scrubbing", "OR Exit"]
-            current_action = random.choice(actions)
+            # Define the Professional OR Workflow Sequence
+            # 0: Antechamber, 1: Scrubbing, 2: OR Entry, 3: OR Exit
+            flow = [
+                {"act": "Entered Antechamber", "status": "⚪ Tracking Initiated"},
+                {"act": "Surgical Scrubbing", "status": "✅ COMPLIANT (Duration: 180s)"},
+                {"act": "Entered Operating Room", "status": "✅ ACCESS GRANTED (Scrub Verified)"},
+                {"act": "Exited Operating Room", "status": "⚪ Session Completed"}
+            ]
 
-            # Compliance Logic for Demo
-            if current_action == "Surgical Scrubbing":
-                status = "✅ COMPLIANT"
-            elif current_action == "OR Entry":
-                status = "🚨 ALERT: Scrubbing Required"
-            else:
-                status = "⚪ Logged"
+            # Get the current progress index for this specific marker
+            current_idx = st.session_state.staff_states.get(active_marker, 0)
+            current_step = flow[current_idx]
 
+            # Create the log entry
             new_log = {
                 "Timestamp": datetime.datetime.now().strftime("%H:%M:%S"),
                 "Marker": active_marker,
                 "Name": staff_info['name'],
                 "Role": staff_info['role'],
-                "Action": current_action,
-                "Compliance": status
+                "Action": current_step["act"],
+                "Compliance": current_step["status"]
             }
+
+            # Insert the new log at the top of the history
             st.session_state.logs.insert(0, new_log)
 
+            # Advance the index for this marker (reset to 0 after the 4th step)
+            st.session_state.staff_states[active_marker] = (current_idx + 1) % len(flow)
     # Display Logs
     if st.session_state.logs:
         log_df = pd.DataFrame(st.session_state.logs)
