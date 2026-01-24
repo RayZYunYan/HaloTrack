@@ -1,5 +1,6 @@
 
 halotrack_env/
+.idea/
 env/
 venv/
 .venv/
@@ -9,6 +10,7 @@ venv/
 
 
 __pycache__/
+*.pyc
 *.py[cod]
 *$py.class
 

@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import datetime
 import random
-import time
+import altair as alt
 
 # --- Page Configuration ---
 st.set_page_config(page_title="HaloTrack OR Monitor", page_icon="🛡️", layout="wide")
@@ -12,7 +12,6 @@ st.markdown("""
     <style>
     .main { background-color: #f8f9fa; }
     .stMetric { background-color: #ffffff; padding: 15px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    [data-testid="stTable"] { background-color: white; border-radius: 10px; }
     </style>
     """, unsafe_allow_html=True)
 
@@ -27,7 +26,7 @@ if 'bindings' not in st.session_state:
 if 'staff_states' not in st.session_state:
     st.session_state.staff_states = {}
 
-# --- Sidebar: Identity Binding ---
+# --- Sidebar: Dynamic Identity Binding ---
 st.sidebar.header("👤 Staff Check-in")
 st.sidebar.info("Link a cap pattern to a staff member for the current shift.")
 
@@ -40,12 +39,12 @@ cap_marker = st.sidebar.selectbox("Assigned Cap Pattern", [
 if st.sidebar.button("Assign & Bind"):
     if staff_name:
         st.session_state.bindings[cap_marker] = {"name": staff_name, "role": role}
-        st.session_state.staff_states[cap_marker] = 0  # Reset workflow for new binding
+        st.session_state.staff_states[cap_marker] = 0  # Reset flow for new bind
         st.sidebar.success(f"Linked: {cap_marker} -> {staff_name}")
     else:
         st.sidebar.error("Please enter a name.")
 
-# --- Main Dashboard ---
+# --- Main Dashboard Layout ---
 col_left, col_right = st.columns([1, 2])
 
 with col_left:
@@ -57,23 +56,23 @@ with col_left:
         ])
         st.table(bind_df)
     else:
-        st.info("No active bindings. Register staff in sidebar.")
+        st.info("No active bindings. Use sidebar to register staff.")
 
 with col_right:
     st.subheader("🕒 Live AI Detection Feed")
 
-    if st.button("🔴 Simulate AI Detection (Step-by-Step Workflow)"):
+    if st.button("🔴 Simulate AI Detection (Gold Standard Workflow)"):
         if not st.session_state.bindings:
             st.warning("Please bind a staff member first.")
         else:
             active_marker = random.choice(list(st.session_state.bindings.keys()))
             staff_info = st.session_state.bindings[active_marker]
 
-            # Expanded Professional Workflow
+            # Expanded Workflow Sequence
             flow = [
                 {"act": "Entered Antechamber", "status": "⚪ Tracking Initiated"},
-                {"act": "Started Scrubbing", "status": "🔵 AI MONITORING: Detecting scrubbing motion..."},
-                {"act": "Finished Scrubbing", "status": "PENDING"},  # Logic below
+                {"act": "Started Scrubbing", "status": "🔵 AI MONITORING: Detecting motion..."},
+                {"act": "Scrubbing Complete", "status": "PENDING"},  # Logic handled below
                 {"act": "Entered Operating Room", "status": "✅ ACCESS GRANTED"},
                 {"act": "Exited Operating Room", "status": "⚪ Session Completed"}
             ]
@@ -81,26 +80,25 @@ with col_right:
             current_idx = st.session_state.staff_states.get(active_marker, 0)
             current_step = flow[current_idx].copy()
 
-            # --- Logic for Hand Hygiene "Gold Standard" Verification ---
-            if current_step["act"] == "Finished Scrubbing":
-                is_gold = random.random() > 0.2  # 80% success rate for demo
-                duration = random.randint(180, 210)
+            # --- Hand Hygiene Gold Standard Verification Logic ---
+            if current_step["act"] == "Scrubbing Complete":
+                is_gold = random.random() > 0.15  # 85% compliance rate for simulation
+                duration = random.randint(182, 215)
                 if is_gold:
-                    current_step["status"] = f"✅ GOLD STANDARD: {duration}s. All zones cleaned."
-                    st.toast(f"Hygiene Verified for {staff_info['name']}", icon="✅")
+                    current_step["status"] = f"✅ GOLD STANDARD: {duration}s. Technique verified."
+                    st.toast(f"Hygiene Verified: {staff_info['name']}", icon="✅")
                 else:
-                    current_step["status"] = "⚠️ PROTOCOL BREACH: Incomplete thumb/wrist friction."
+                    current_step["status"] = "⚠️ PROTOCOL BREACH: Incomplete friction detected."
                     st.toast("Hygiene Warning!", icon="⚠️")
 
-            # --- Logic for OR Entry based on Hygiene ---
+            # --- Check if OR Entry should be denied ---
             if current_step["act"] == "Entered Operating Room":
-                # Check previous log for this marker to see if they passed
-                prev_logs = [l for l in st.session_state.logs if l['Marker'] == active_marker]
-                if prev_logs and "BREACH" in prev_logs[0]['Compliance']:
+                # Check previous history for breaches
+                history = [l for l in st.session_state.logs if l['Marker'] == active_marker]
+                if history and "BREACH" in history[0]['Compliance']:
                     current_step["status"] = "❌ ACCESS DENIED: Re-scrubbing required."
                     st.error(f"ALERT: {staff_info['name']} attempted entry without proper hygiene!")
 
-            # Log Entry
             new_log = {
                 "Timestamp": datetime.datetime.now().strftime("%H:%M:%S"),
                 "Marker": active_marker,
@@ -108,6 +106,7 @@ with col_right:
                 "Action": current_step["act"],
                 "Compliance": current_step["status"]
             }
+
             st.session_state.logs.insert(0, new_log)
             st.session_state.staff_states[active_marker] = (current_idx + 1) % len(flow)
 
@@ -118,12 +117,10 @@ with col_right:
 
 # --- Analytics Section ---
 st.markdown("---")
-st.subheader("📊 Impact Analytics")
+st.subheader("📊 Daily Analytics Dashboard")
 c1, c2, c3 = st.columns(3)
 
-# Dynamic Metric Simulation
-cases = 14 + (len(st.session_state.logs) // 5)
-c1.metric("Cases Monitored", str(cases), "+2")
+c1.metric("Today Cases", "14", "+3")
 c2.metric("Avg. Compliance", "94.2%", "5.1%")
 c3.metric("Risk Alerts", "2", "-30%")
 
@@ -133,7 +130,13 @@ chart_data = pd.DataFrame({
     'Compliance (%)': [96, 88, 82]
 })
 
-# FIXED: Chart with horizontal labels
-st.bar_chart(chart_data, x="Role", y="Compliance (%)", use_container_width=True)
+# --- FIXED: Use Altair for Horizontal Labels ---
+chart = alt.Chart(chart_data).mark_bar().encode(
+    x=alt.X('Role:N', axis=alt.Axis(labelAngle=0)),  # Force horizontal labels
+    y='Compliance (%):Q',
+    color=alt.value('#007bff')
+).properties(height=350)
 
-st.caption("HaloTrack Prototype - IMPACT Demo 2026")
+st.altair_chart(chart, use_container_width=True)
+
+st.caption("HaloTrack Prototype - Origin Weekend IMPACT Demo")
