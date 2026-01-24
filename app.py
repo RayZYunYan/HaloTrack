@@ -29,7 +29,7 @@ st.sidebar.header("👤 Staff Check-in (Dynamic Binding)")
 st.sidebar.info("Assign a temporary cap pattern to a staff member for the current shift.")
 
 staff_name = st.sidebar.text_input("Staff Name", placeholder="e.g., Dr. Smith")
-role = st.sidebar.selectbox("Role", ["Surgeon", "Nurse", "Anesthesiologist", "Technician"])
+role = st.sidebar.selectbox("Role", ["Surgeon", "Nurse", "Anesthesiologist"])
 cap_marker = st.sidebar.selectbox("Assigned Cap Pattern", [
     "🔴 Red Triangle", "🔵 Blue Circle", "🟢 Green Star", "🟡 Yellow Square"
 ])
@@ -109,12 +109,12 @@ with col_right:
 
 # --- Analytics Section (Demonstrating Impact) ---
 st.markdown("---")
-st.subheader("📊 Analytics Dashboard (IMPACT Insights)")
+st.subheader("📊 Daily Analytics Dashboard")
 c1, c2, c3 = st.columns(3)
 
 # Metrics simulating weekend progress and value proposition
-c1.metric("Current Cases Monitored", "14", "+3")
-c2.metric("Average Compliance Rate", "94.2%", "5.1%")
+c1.metric("Today Cases Monitored", "14", "+3")
+c2.metric("Today Average Compliance Rate", "94.2%", "5.1%")
 c3.metric("High-Risk Alerts Prevented", "2", "-30%")
 
 st.markdown("#### Compliance Rate by Role")
