@@ -43,3 +43,15 @@ pip install -r requirements.txt
 ```powershell
 python main.py
 ```
+
+## License & Copyright
+
+Copyright © 2026 Rui Zhang, Yuxuan Qian, Yunfei Wang, Kaicheng Li. All rights reserved.
+
+**Proprietary Notice:**
+This project contains proprietary source code and business intellectual property. 
+
+- **No Commercial Use:** This software and its associated ideas may not be used for any commercial purpose without prior written consent from the owner.
+- **Intellectual Property:** All rights to the underlying business logic and innovative concepts are strictly reserved.
+
+For any inquiries regarding commercial licenses or permissions, please feel free to reach out via rayzhang418@gmail.com.
