@@ -111,7 +111,18 @@ with col_right:
             st.session_state.staff_states[active_marker] = (current_idx + 1) % len(flow)
 
     if st.session_state.logs:
-        st.dataframe(pd.DataFrame(st.session_state.logs), use_container_width=True)
+        log_df = pd.DataFrame(st.session_state.logs)
+        st.dataframe(
+            log_df, 
+            use_container_width=True,
+            column_config={
+                "Timestamp": st.column_config.TextColumn(width="small"),
+                "Marker": st.column_config.TextColumn(width="small"),
+                "Name": st.column_config.TextColumn(width="small"),
+                "Action": st.column_config.TextColumn(width="medium"),
+                "Compliance": st.column_config.TextColumn(width="large")
+            }
+        )
     else:
         st.write("Awaiting AI signals...")
 
